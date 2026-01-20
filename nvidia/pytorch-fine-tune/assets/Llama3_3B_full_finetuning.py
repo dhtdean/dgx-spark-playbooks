@@ -15,6 +15,7 @@
 # limitations under the License.
 #
 
+import os
 import torch
 import argparse
 from datasets import load_dataset
@@ -73,7 +74,8 @@ def main(args):
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
         "learning_rate": args.learning_rate,
         "optim": "adamw_torch",
-        "save_strategy": 'no',
+        "save_strategy": "epoch",
+        "output_dir": args.output_dir,
         "remove_unused_columns": False,
         "seed": 42,
         "dataset_text_field": "text",
@@ -126,6 +128,7 @@ def main(args):
 
     # Save model if requested
     if args.output_dir:
+        os.makedirs(args.output_dir, exist_ok=True)
         print(f"Saving model to {args.output_dir}...")
         trainer.save_model(args.output_dir)
         tokenizer.save_pretrained(args.output_dir)
@@ -163,13 +166,13 @@ def parse_arguments():
     # Logging configuration
     parser.add_argument("--logging_steps", type=int, default=1,
                         help="Log every N steps")
-    parser.add_argument("--log_dir", type=str, default="logs",
+    parser.add_argument("--log_dir", type=str, default="trainer_output/logs",
                         help="Directory for logs")
 
     # Compilation and saving
     parser.add_argument("--use_torch_compile", action="store_true",
                         help="Use torch.compile() for faster training")
-    parser.add_argument("--output_dir", type=str, default=None,
+    parser.add_argument("--output_dir", type=str, default="trainer_output",
                         help="Directory to save the fine-tuned model")
 
     return parser.parse_args()
